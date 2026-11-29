@@ -28,6 +28,8 @@ Requires Node 18+ and a running MongoDB.
 | GET | /api/employees/:id | Yes | Get one employee |
 | PUT | /api/employees/updEmp | Yes | Update an employee (send `id` and fields in the body) |
 | DELETE | /api/employees/dltEmp | Yes | Delete an employee (send `id` in the body) |
+| GET | /api/leaves | Yes | List leaves (`?page=1&limit=10`, optionally `&employeeId=<id>`) |
+| POST | /api/leaves/insertLeave | Yes | Create a leave request |
 
 ## Authentication
 
