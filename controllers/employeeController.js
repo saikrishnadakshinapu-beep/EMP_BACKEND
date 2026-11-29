@@ -129,6 +129,27 @@ exports.getEmployees = async (req, res, next) => {
   }
 };
 
+exports.autocompleteEmployees = async (req, res, next) => {
+  try {
+    const query = req.body.q;
+    if (typeof query !== 'string' || !query.trim()) {
+      return res.status(400).json({ message: 'A name is required' });
+    }
+
+    const nameData = query.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const employees = await Employee.find({
+      name: new RegExp(`^${nameData}`, 'i')
+    })
+      .select('_id name')
+      .sort({ name: 1 }) 
+      .limit(10);
+
+    res.json({ employees });
+  } catch (err) {
+    next(err);
+  }
+};
+
 exports.getEmployeeById = async (req, res, next) => {
   try {
     const { id } = req.params;

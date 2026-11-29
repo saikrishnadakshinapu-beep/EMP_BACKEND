@@ -24,6 +24,7 @@ Requires Node 18+ and a running MongoDB.
 | DELETE | /api/auth/sessions/:sessionId | Yes | Revoke one of the current user's active sessions |
 | POST | /api/employees | Yes | Create an employee |
 | GET | /api/employees | Yes | List employees (`?page=1&limit=10&department=IT&search=john`) |
+| POST | /api/employees/autocomplete | Yes | Suggest up to 10 employee names (JSON body: `{"q":"jo"}`) |
 | GET | /api/employees/:id | Yes | Get one employee |
 | PUT | /api/employees/updEmp | Yes | Update an employee (send `id` and fields in the body) |
 | DELETE | /api/employees/dltEmp | Yes | Delete an employee (send `id` in the body) |
