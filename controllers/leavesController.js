@@ -1,4 +1,3 @@
-const mongoose = require('mongoose');
 const Leaves = require('../models/leaves');
 const emp = require('../models/Employee');
 
@@ -6,24 +5,13 @@ exports.getLeaves = async (req, res, next) => {
     try {
         const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
         const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 10, 1), 100);
-        const filter = {};
-
-        if (req.query.employeeId) {
-            if (!mongoose.isValidObjectId(req.query.employeeId)) {
-                return res.status(400).json({
-                    success: false,
-                    message: 'Invalid employee id'
-                });
-            }
-            filter.employeeId = req.query.employeeId;
-        }
 
         const [leaves, total] = await Promise.all([
-            Leaves.find(filter)
+            Leaves.find()
                 .sort({ createdAt: -1 })
                 .skip((page - 1) * limit)
                 .limit(limit),
-            Leaves.countDocuments(filter)
+            Leaves.countDocuments()
         ]);
 
         res.json({ total, page, pages: Math.ceil(total / limit), leaves });
