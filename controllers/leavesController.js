@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const Leaves = require('../models/leaves');
 const emp = require('../models/Employee');
 
@@ -10,11 +11,37 @@ exports.getLeaves = async (req, res, next) => {
             Leaves.find()
                 .sort({ createdAt: -1 })
                 .skip((page - 1) * limit)
-                .limit(limit),
+                .limit(limit)
+                .lean(),
             Leaves.countDocuments()
         ]);
 
-        res.json({ total, page, pages: Math.ceil(total / limit), leaves });
+        const employeeIds = [...new Set(
+            leaves
+                .map((leave) => leave.employeeId)
+                .filter((id) => mongoose.isValidObjectId(id))
+        )];
+        const employees = await emp.find({ _id: { $in: employeeIds } })
+            .select('name email')
+            .lean();
+        const employeesById = new Map(
+            employees.map((employee) => [
+                employee._id.toString(),
+                { name: employee.name, username: employee.email }
+            ])
+        );
+
+        const leavesWithEmployee = leaves.map((leave) => ({
+            ...leave,
+            employee: employeesById.get(leave.employeeId) || null
+        }));
+
+        res.json({
+            total,
+            page,
+            pages: Math.ceil(total / limit),
+            leaves: leavesWithEmployee
+        });
     } catch (err) {
         next(err);
     }
