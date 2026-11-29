@@ -4,6 +4,7 @@ const leavesSchema = new mongoose.Schema({
  leaveStartDt:{type:String, require:true},
  leaveEndDt:{type:String, require:true},
  reason:{type:String},
+ status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' },
  approvedId:{type:String},
  approvedDt:{type:String},
  createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },

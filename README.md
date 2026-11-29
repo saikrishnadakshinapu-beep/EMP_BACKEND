@@ -30,6 +30,7 @@ Requires Node 18+ and a running MongoDB.
 | DELETE | /api/employees/dltEmp | Yes | Delete an employee (send `id` in the body) |
 | GET | /api/leaves | Yes | List all employees' leaves with employee name and username (email) (`?page=1&limit=10`) |
 | POST | /api/leaves/insertLeave | Yes | Create a leave request |
+| PATCH | /api/leaves/:id/decision | Yes | Approve or reject a leave (`{"status":"approved"}` or `{"status":"rejected"}`) |
 
 ## Authentication
 

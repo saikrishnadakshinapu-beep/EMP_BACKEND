@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const Leaves = require('../models/leaves');
 const emp = require('../models/Employee');
+const User = require('../models/User');
 
 exports.getLeaves = async (req, res, next) => {
     try {
@@ -31,9 +32,25 @@ exports.getLeaves = async (req, res, next) => {
             ])
         );
 
+        const approverIds = [...new Set(
+            leaves
+                .map((leave) => leave.approvedId)
+                .filter((id) => mongoose.isValidObjectId(id))
+        )];
+        const approvers = await User.find({ _id: { $in: approverIds } })
+            .select('name email')
+            .lean();
+        const approversById = new Map(
+            approvers.map((approver) => [
+                approver._id.toString(),
+                { name: approver.name, username: approver.email }
+            ])
+        );
+
         const leavesWithEmployee = leaves.map((leave) => ({
             ...leave,
-            employee: employeesById.get(leave.employeeId) || null
+            employee: employeesById.get(leave.employeeId) || null,
+            approvedBy: approversById.get(leave.approvedId) || null
         }));
 
         res.json({
@@ -47,16 +64,55 @@ exports.getLeaves = async (req, res, next) => {
     }
 };
 
+exports.updateLeaveDecision = async (req, res, next) => {
+    try {
+        const { id } = req.params;
+        const { status } = req.body;
+
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid leave id'
+            });
+        }
+
+        if (!['approved', 'rejected'].includes(status)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Status must be approved or rejected'
+            });
+        }
+
+        const leave = await Leaves.findById(id);
+        if (!leave) {
+            return res.status(404).json({
+                success: false,
+                message: 'Leave not found'
+            });
+        }
+
+        leave.status = status;
+        leave.approvedId = req.user._id.toString();
+        leave.approvedDt = new Date().toISOString();
+        await leave.save();
+
+        res.json({
+            success: true,
+            message: `Leave ${status}`,
+            leave
+        });
+    } catch (err) {
+        next(err);
+    }
+};
+
 exports.insertLeave = async (req, res) => {
     try {
         const {
             employeeId,
             leaveStartDt,
             leaveEndDt,
-            reason,
-            approvedId,
-            approvedDt,
-            createdBy
+            reason
         } = req.body
 
         if (!employeeId || !leaveStartDt || !leaveEndDt) {
@@ -80,9 +136,6 @@ exports.insertLeave = async (req, res) => {
                 leaveStartDt,
                 leaveEndDt,
                 reason,
-                approvedId,
-                approvedDt,
-                createdBy
             })
     
         return res.status(200).json({
